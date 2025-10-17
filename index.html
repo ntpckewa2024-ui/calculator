@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beautiful Calculator</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top, #0a0f1c, #000000 90%);
+    color: #e5f2ff;
+    overflow: hidden;
+  }
+
+  .calculator {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 24px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    animation: fadeIn 1s ease;
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0; transform: scale(0.95);}
+    to {opacity: 1; transform: scale(1);}
+  }
+
+  .screen {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 2.2rem;
+    color: #00e5ff;
+    text-align: right;
+    font-family: 'Digital-7 Mono', monospace;
+    box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.2);
+    margin-bottom: 15px;
+    text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  button {
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5f2ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+  }
+
+  button:hover {
+    background: rgba(0,255,255,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0,255,255,0.2);
+  }
+
+  button:active {
+    transform: translateY(1px);
+    background: rgba(0,255,255,0.3);
+  }
+
+  .op { background: rgba(0, 123, 255, 0.3); }
+  .op:hover { background: rgba(0, 123, 255, 0.5); }
+  .equal {
+    background: #00ffff;
+    color: #000;
+    font-weight: bold;
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="screen" id="screen">0</div>
+    <div class="buttons" id="buttons"></div>
+  </div>
+
+<script>
+const buttons = [
+  "C","√","x²","%","÷",
+  "7","8","9","×","π",
+  "4","5","6","−","e",
+  "1","2","3","+","",
+  "0",".","=",""
+];
+
+const btnContainer = document.getElementById('buttons');
+buttons.forEach(b=>{
+  if(!b) return;
+  const el=document.createElement('button');
+  el.textContent=b;
+  el.className = isNaN(b) && b!=='.' ? 'op' : '';
+  btnContainer.appendChild(el);
+});
+
+const screen=document.getElementById('screen');
+let expr='', memory=0;
+
+btnContainer.addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON') return;
+  const t=e.target.textContent;
+  if(t==='C'){expr='';}
+  else if(t==='='){calculate();}
+  else if(t==='√'){expr=`Math.sqrt(${expr})`;calculate();}
+  else if(t==='x²'){expr=`(${expr})**2`;calculate();}
+  else if(t==='π'){expr+=Math.PI;}
+  else if(t==='e'){expr+=Math.E;}
+  else if(t==='÷'){expr+='/';}
+  else if(t==='×'){expr+='*';}
+  else if(t==='−'){expr+='-';}
+  else if(t==='%'){expr=`(${expr})/100`;calculate();}
+  else{expr+=t;}
+  screen.textContent=expr||'0';
+});
+
+function calculate(){
+  try{
+    const res=Function('"use strict";return('+expr+')')();
+    expr=res.toString();
+    screen.textContent=expr;
+  }catch{
+    screen.textContent='Error';
+    expr='';
+  }
+}
+</script>
+</body>
+</html>
